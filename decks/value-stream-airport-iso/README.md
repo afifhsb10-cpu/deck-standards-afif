@@ -42,8 +42,8 @@ NODE_PATH=../../node_modules node make_pptx.js                                  
 - GIF transparan: `encode_transparent_gif.py` menulis **hanya persegi yang berubah** per frame dan memberi disposal "clear" pada frame sebelumnya hanya bila ada piksel yang harus kembali transparan (69 MB → 14 MB). Kontainer GIF dirakit sendiri; sub-gambar dienkode Pillow **dengan `interlace=False`** (default Pillow interlaced → baris teracak). `--verify` men-decode ulang dan membandingkan tiap frame.
 
 ## File di `out/`
-- `value-stream-airport.gif` — 1920×900, 12,5 fps, ±2,9 MB.
-- `value-stream-airport.mp4` — 25 fps, ±2,7 MB (bisa di-pause).
-- `value-stream-airport-transparent.gif` — tanpa latar, ±14 MB; tepi dihaluskan terhadap putih → untuk slide terang.
+- `value-stream-airport.gif` — 1920×900, 12,5 fps, ±3,0 MB.
+- `value-stream-airport.mp4` — 25 fps, ±3,6 MB (bisa di-pause).
+- `value-stream-airport-transparent.gif` — tanpa latar, ±16 MB; tepi dihaluskan terhadap putih → untuk slide terang.
 - `Value_Stream_Airport.pptx` — satu slide: area judul di atas, GIF transparan 12,5" × 5,86" di bawahnya (`--white` untuk versi putih) + catatan pembicara.
 - `poster.png`, `poster-transparent.png`, `modul-isometrik.zip` (11 modul PNG transparan).
