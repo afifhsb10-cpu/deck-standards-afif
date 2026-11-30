@@ -1,6 +1,6 @@
 # Value Stream: Denah Bandara Isometrik (GIF / video)
 
-Peta 10 value stream sebagai **denah bandara isometrik** yang dirakit dari 11 modul FLUX, dengan pesawat yang taxi, lepas landas, berputar, dan mendarat. Teks langkah muncul bergantian di panel kanan. Output: GIF (putih & transparan), MP4, PPTX satu slide. **1920×900** (pita lebar untuk diletakkan di bawah judul slide), ±45 detik, berulang.
+Peta 10 value stream sebagai **denah bandara isometrik** yang dirakit dari 11 modul FLUX, dengan pesawat yang taxi, lepas landas, berputar, dan mendarat. Teks langkah muncul bergantian di panel kanan. Output: GIF (putih & transparan), MP4, PPTX satu slide. **1920×900** (pita lebar untuk diletakkan di bawah judul slide), ±91 detik (berhenti ±7 detik di tiap value stream), berulang.
 
 ![Animasi](out/value-stream-airport.gif)
 

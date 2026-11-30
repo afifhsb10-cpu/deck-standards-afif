@@ -147,7 +147,7 @@ const cards = STEPS.map(s => { const e = document.createElement('div'); e.style.
 const recap = $('recap'); recap.innerHTML = STEPS.map(s => `<div class="row"><span>${s.vs}</span>${s.t}<small>${s.en}</small></div>`).join(''); recap.style.opacity = 0;
 
 // ---- timeline ----
-const SPEED = 330, INTRO = 1.0, DWELL = 2.4, OUTRO = 4.0;
+const SPEED = 330, INTRO = 1.0, DWELL = 7.0, OUTRO = 4.0;
 const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const segs = []; let t = INTRO;

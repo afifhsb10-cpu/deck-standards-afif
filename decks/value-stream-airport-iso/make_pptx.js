@@ -16,9 +16,9 @@ s.addText("[Judul slide]", { x: 0.6, y: 0.55, w: 12.1, h: 0.9, fontSize: 28, bol
 s.addImage({ path: path.join(__dirname, "out", TRANSPARENT ? "value-stream-airport-transparent.gif" : "value-stream-airport.gif"), x: (13.333 - GW) / 2, y: 7.5 - GH - 0.1, w: GW, h: GH,
   altText: "Animasi denah bandara isometrik: pesawat melewati sepuluh value stream MIND ID, lepas landas setelah gate, mendarat, lalu ke aula kedatangan dan lounge", objectName: "animasi" });
 s.addNotes([
-  "Satu GIF animasi ±45 detik, berulang otomatis saat slideshow. Tidak perlu klik.",
+  "Satu GIF animasi ±91 detik, berulang otomatis saat slideshow. Tidak perlu klik.",
   "Denah bandara isometrik; panel kanan menampilkan langkah yang sedang disinggahi. Urutan: 1 Strategy to Plan (agen perjalanan) → 2 Invest to Value (konter tiket) → 3 Permit to Operate (imigrasi) → 6 Hire to Retire (rombongan di check-in) → 4 Asset to Productivity (bag drop) → 9 Detect to Protect (pemeriksaan keamanan) → 10 Data to Decision (papan keberangkatan) → 8 Narrative to Trust (ruang tunggu gate).",
   "Lalu pesawat taxi ke landasan, lepas landas, berputar di udara, mendarat → 5 Target to Performance (aula kedatangan) → 7 Idea to Impact (lounge). Di akhir panel menampilkan rekap kesepuluh langkah.",
-  "Setiap titik: pesawat berhenti ±2,4 detik. Bila butuh jeda per langkah, pakai MP4 (bisa di-pause).",
+  "Setiap titik: pesawat berhenti ±7 detik, cukup untuk membacakan satu langkah. Bila butuh jeda lebih lama, pakai MP4 (bisa di-pause).",
 ].join("\n\n"));
 pres.writeFile({ fileName: OUT }).then(() => { require("child_process").execFileSync("zip", ["-dq", OUT, "*/"]); console.log("wrote", OUT); });
