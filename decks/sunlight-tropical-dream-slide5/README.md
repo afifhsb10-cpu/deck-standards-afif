@@ -1,0 +1,17 @@
+# Sunlight Tropical Dream (ICE 2026) — Slide 5 "Audience Insight"
+
+Single-slide redesign of slide 5 from the client's pitch deck (`build_slide5.py SRC.pptx OUT.pptx WORKDIR`).
+Brand world kept as is: tropical orange background, Poppins / Poppins Black, navy `#0C2667`, green highlight `#6AA84F`,
+title, "Audience Insight" label, logos and closing question unchanged.
+
+Changes
+- The five respondent quotes became a **chat thread**: white rounded bubbles (`wedgeRoundRectCallout`, tail to the
+  sender) with a **circular photo slot** per bubble. The slots are pictures cropped to an ellipse, so
+  right-click → *Change Picture* keeps the circle. Key phrases keep the original green highlight; quote marks dropped
+  (the bubble carries the speech). Bubble heights follow the text; the thread is aligned top and bottom with the panel.
+- Stats and payoffs merged into one white panel: intro line, then **35% ↔ joy in the process** and
+  **55% ↔ accomplishment once finished**, each with its label and "Feel …" line (the old cards overlapped their labels).
+- Removed: the translucent grey payoff box and the vertical divider.
+
+All copy is verbatim from the source slide. Fonts Poppins / Plus Jakarta Sans must be installed on the presenting machine
+(as for the original deck).
