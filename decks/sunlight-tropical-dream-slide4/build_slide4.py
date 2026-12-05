@@ -1,10 +1,11 @@
-"""Rebuild slide 4 (Culture Insight) of the Sunlight Tropical Dream deck as a single-slide pptx.
+"""Rebuild slide 4 (style option A by default) (Culture Insight) of the Sunlight Tropical Dream deck as a single-slide pptx.
 Five respondents, one column each: segment pill, photo slot + name tag, chat bubble with the verbatim quote."""
 import os, re, shutil, subprocess, sys, zipfile
 from xml.sax.saxutils import escape
 from PIL import Image, ImageDraw
 
 SRC, OUT, WORK = sys.argv[1], sys.argv[2], sys.argv[3]
+STYLE = sys.argv[4] if len(sys.argv) > 4 else 'A'   # A = frosted glass (chosen); B/C/D kept as explored options
 SKILL = [d for d in (os.path.join('/root/.claude/skills/synced', x, 'pptx') for x in os.listdir('/root/.claude/skills/synced')) if os.path.isdir(d)][0]
 E = lambda inch: int(round(inch * 914400))
 NAVY, GREEN, WHITE = '0C2667', '6AA84F', 'FFFFFF'
@@ -44,7 +45,7 @@ open(srels_p, 'w', encoding='utf8').write(srels)
 sp = f'{WORK}/ppt/slides/slide4.xml'
 x = open(sp, encoding='utf8').read()
 for sid in [*range(89, 93), *range(96, 109)]:                       # old quote boxes, pills, avatars, headline, closing
-    x = re.sub(r'<p:(sp|cxnSp)>(?:(?!</p:\1>).)*?<p:cNvPr id="%d" (?:(?!</p:\1>).)*</p:\1>' % sid, '', x, flags=re.S)
+    x = re.sub(r'<p:(sp|cxnSp|pic)>(?:(?!</p:\1>).)*?<p:cNvPr id="%d" (?:(?!</p:\1>).)*</p:\1>' % sid, '', x, flags=re.S)
 x = re.sub(r'<p:timing>.*?</p:timing>', '', x, flags=re.S)
 nid = [200]
 def next_id():
@@ -68,15 +69,16 @@ def textbox(name, x0, y0, w, h, paras, anchor='t', ins=(0, 0, 0, 0)):
             f'<p:txBody><a:bodyPr wrap="square" lIns="{E(ins[0])}" tIns="{E(ins[1])}" rIns="{E(ins[2])}" bIns="{E(ins[3])}" anchor="{anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>'
             + ''.join(paras) + '</p:txBody></p:sp>')
 
-def shape(name, prst, x0, y0, w, h, fill, adj='', paras=None, anchor='ctr', ins=(0.11, 0.06, 0.11, 0.06), line=None):
+def shape(name, prst, x0, y0, w, h, fill, adj='', paras=None, anchor='ctr', ins=(0.11, 0.06, 0.11, 0.06), line=None, fx=''):
     i = next_id()
     tx = ('<p:txBody><a:bodyPr wrap="square" lIns="%d" tIns="%d" rIns="%d" bIns="%d" anchor="%s"><a:noAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody>'
           % (E(ins[0]), E(ins[1]), E(ins[2]), E(ins[3]), anchor, ''.join(paras))) if paras else \
          '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="id-ID"/></a:p></p:txBody>'
-    ln = f'<a:ln w="{int(line[1]*12700)}"><a:solidFill><a:srgbClr val="{line[0]}"/></a:solidFill></a:ln>' if line else '<a:ln><a:noFill/></a:ln>'
+    fl = fill if fill.startswith('<') else f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>'
+    ln = line if (line and isinstance(line, str)) else f'<a:ln w="{int(line[1]*12700)}"><a:solidFill><a:srgbClr val="{line[0]}"/></a:solidFill></a:ln>' if line else '<a:ln><a:noFill/></a:ln>'
     return (f'<p:sp><p:nvSpPr><p:cNvPr id="{i}" name="{escape(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
             f'<p:spPr><a:xfrm><a:off x="{E(x0)}" y="{E(y0)}"/><a:ext cx="{E(w)}" cy="{E(h)}"/></a:xfrm><a:prstGeom prst="{prst}"><a:avLst>{adj}</a:avLst></a:prstGeom>'
-            f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>{ln}</p:spPr>{tx}</p:sp>')
+            f'{fl}{ln}{fx}</p:spPr>{tx}</p:sp>')
 
 def hline(name, x0, y0, w, color='D5DBE7'):
     i = next_id()
@@ -84,12 +86,13 @@ def hline(name, x0, y0, w, color='D5DBE7'):
             f'<a:xfrm><a:off x="{E(x0)}" y="{E(y0)}"/><a:ext cx="{E(w)}" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom>'
             f'<a:ln w="9525"><a:solidFill><a:srgbClr val="{color}"/></a:solidFill></a:ln></p:spPr></p:cxnSp>')
 
-def avatar(name, x0, y0, d):
+def avatar(name, x0, y0, d, ring=None, rw=1.5):
+    ring = ring or WHITE
     i = next_id()
     return (f'<p:pic><p:nvPicPr><p:cNvPr id="{i}" name="{escape(name)}" descr="Foto responden (klik kanan > Change Picture untuk mengganti)"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>'
             f'<p:blipFill><a:blip r:embed="{AV_RID}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
             f'<p:spPr><a:xfrm><a:off x="{E(x0)}" y="{E(y0)}"/><a:ext cx="{E(d)}" cy="{E(d)}"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
-            f'<a:ln w="19050"><a:solidFill><a:srgbClr val="{WHITE}"/></a:solidFill></a:ln></p:spPr></p:pic>')
+            f'<a:ln w="{int(rw*12700)}"><a:solidFill><a:srgbClr val="{ring}"/></a:solidFill></a:ln></p:spPr></p:pic>')
 
 
 RED = 'CC0000'
@@ -119,7 +122,7 @@ SZ, PAD = 8.5, 0.09
 from PIL import ImageFont
 FR = ImageFont.truetype(os.path.expanduser('~/.fonts/Poppins-Regular.ttf'), 1000)
 FB = ImageFont.truetype(os.path.expanduser('~/.fonts/Poppins-Bold.ttf'), 1000)
-TEXT_W = CW - 0.22 - 0.06                              # inner width minus a little safety
+TEXT_W = CW - (0.16 + 0.18 if STYLE == 'A' else 0.22) - 0.06                              # inner width minus a little safety
 def n_lines(parts):
     words = [(w, f) for txt, f in parts for w in txt.replace('/', '/ ').split(' ') if w]
     lines, cur = 1, 0.0
@@ -130,20 +133,75 @@ def n_lines(parts):
     return lines
 LINE_H = SZ * 1.12 * 1.2 / 72                          # 112 % line spacing on Poppins' tall line box
 B_H = max(n_lines([(q[0], FR), (q[1], FB), (q[2], FR)]) for *_, q in PEOPLE) * LINE_H + 2 * PAD + 0.04
+
+def shadow(blur=0.09, dist=0.03, color='6B2A00', alpha=28):
+    return (f'<a:effectLst><a:outerShdw blurRad="{E(blur)}" dist="{E(dist)}" dir="5400000" algn="t" rotWithShape="0">'
+            f'<a:srgbClr val="{color}"><a:alpha val="{alpha*1000}"/></a:srgbClr></a:outerShdw></a:effectLst>')
+def solid(c, alpha=100):
+    return f'<a:solidFill><a:srgbClr val="{c}">' + (f'<a:alpha val="{alpha*1000}"/>' if alpha < 100 else '') + '</a:srgbClr></a:solidFill>'
+def lnx(c, w=1, alpha=100):
+    return f'<a:ln w="{int(w*12700)}">{solid(c, alpha)}</a:ln>'
+def callout(adj1, adj2):
+    return f'<a:gd name="adj1" fmla="val {adj1}"/><a:gd name="adj2" fmla="val {adj2}"/><a:gd name="adj3" fmla="val 16667"/>'
+def quote_runs(a, hl, b, txt=NAVY, hlfill=RED, hltxt=WHITE):
+    return ([(rpr(SZ, txt), a)] if a else []) + [(rpr(SZ, hltxt, b=True, hl=hlfill), hl)] + ([(rpr(SZ, txt), b)] if b else [])
+
+TROPIC = ['FFC93C', 'FFA62B', 'FF7A45', 'F2546B', 'C2387A']   # life-stage ramp (yellow -> magenta)
 for k, (seg, name, age, role, (a, hl, b)) in enumerate(PEOPLE):
     cx = L + k * (CW + GAPC)
-    new.append(shape(f'Segmen {k + 1}', 'roundRect', cx, PILL_Y, CW, PILL_H, WHITE, '<a:gd name="adj" fmla="val 22000"/>',
-                     [para([(rpr(8.5, b=True), seg)], algn='ctr', line=95000)], anchor='ctr', ins=(0.06, 0.03, 0.06, 0.03)))
-    new.append(avatar(f'Foto {name}', cx, AV_Y, AV_D))
-    new.append(textbox(f'Nama {name}', cx + AV_D + 0.08, AV_Y + 0.02, CW - AV_D - 0.08, AV_D,
-                       [para([(rpr(9, b=True), f'{name}, {age}')]), para([(rpr(7.5), role)], line=95000)], anchor='ctr'))
-    tip_x, tip_y = cx + AV_D / 2, AV_Y + AV_D + 0.02
-    adj1 = int((tip_x - (cx + CW / 2)) / CW * 100000)
-    adj2 = int((tip_y - (B_Y + B_H / 2)) / B_H * 100000)
-    adj = f'<a:gd name="adj1" fmla="val {adj1}"/><a:gd name="adj2" fmla="val {adj2}"/><a:gd name="adj3" fmla="val 16667"/>'
-    runs = ([(rpr(SZ), a)] if a else []) + [(rpr(SZ, WHITE, b=True, hl=RED), hl)] + ([(rpr(SZ), b)] if b else [])
-    new.append(shape(f'Bubble {name}', 'wedgeRoundRectCallout', cx, B_Y, CW, B_H, WHITE, adj,
-                     [para(runs, line=112000)], anchor='ctr', ins=(0.11, PAD, 0.11, PAD)))
+    if STYLE == 'A':   # frosted glass column + navy pill + bubble with shadow
+        new.append(shape(f'Panel {k+1}', 'roundRect', cx - 0.03, PILL_Y - 0.06, CW + 0.06, B_Y + B_H + 0.08 - PILL_Y + 0.06,
+                         solid(WHITE, 30), '<a:gd name="adj" fmla="val 9000"/>', line=lnx(WHITE, 1, 70)))
+        new.append(shape(f'Segmen {k+1}', 'roundRect', cx + 0.08, PILL_Y + 0.04, CW - 0.16, PILL_H - 0.04, NAVY, '<a:gd name="adj" fmla="val 50000"/>',
+                         [para([(rpr(8, WHITE, b=True), seg)], algn='ctr', line=95000)], ins=(0.05, 0.02, 0.05, 0.02)))
+        new.append(avatar(f'Foto {name}', cx + 0.1, AV_Y, AV_D))
+        new.append(textbox(f'Nama {name}', cx + 0.1 + AV_D + 0.08, AV_Y, CW - AV_D - 0.2, AV_D,
+                           [para([(rpr(9, b=True), f'{name}, {age}')]), para([(rpr(7.5), role)])], anchor='ctr'))
+        bx, bw = cx + 0.08, CW - 0.16
+        tip_x, tip_y = cx + 0.1 + AV_D / 2, AV_Y + AV_D + 0.02
+        new.append(shape(f'Bubble {name}', 'wedgeRoundRectCallout', bx, B_Y, bw, B_H, WHITE,
+                         callout(int((tip_x - (bx + bw / 2)) / bw * 1e5), int((tip_y - (B_Y + B_H / 2)) / B_H * 1e5)),
+                         [para(quote_runs(a, hl, b), line=112000)], anchor='ctr', ins=(0.09, PAD, 0.09, PAD), fx=shadow()))
+    elif STYLE == 'B':  # navy bubbles, white text, orange-ringed photos, chip pills
+        new.append(shape(f'Segmen {k+1}', 'roundRect', cx, PILL_Y, CW, PILL_H, solid(WHITE, 92), '<a:gd name="adj" fmla="val 50000"/>',
+                         [para([(rpr(8.5, b=True), seg)], algn='ctr', line=95000)], ins=(0.06, 0.02, 0.06, 0.02), fx=shadow(0.06, 0.02, alpha=20)))
+        new.append(avatar(f'Foto {name}', cx, AV_Y, AV_D, ring=NAVY, rw=2.25))
+        new.append(textbox(f'Nama {name}', cx + AV_D + 0.08, AV_Y, CW - AV_D - 0.08, AV_D,
+                           [para([(rpr(9, b=True), f'{name}, {age}')]), para([(rpr(7.5), role)])], anchor='ctr'))
+        tip_x, tip_y = cx + AV_D / 2, AV_Y + AV_D + 0.02
+        new.append(shape(f'Bubble {name}', 'wedgeRoundRectCallout', cx, B_Y, CW, B_H, NAVY,
+                         callout(int((tip_x - (cx + CW / 2)) / CW * 1e5), int((tip_y - (B_Y + B_H / 2)) / B_H * 1e5)),
+                         [para(quote_runs(a, hl, b, txt=WHITE, hlfill='FFC93C', hltxt=NAVY), line=112000)], anchor='ctr',
+                         ins=(0.11, PAD, 0.11, PAD), fx=shadow(0.12, 0.04, '3A1500', 35)))
+    elif STYLE == 'C':  # chat-app card: navy header (avatar + name + segment), cream chat area, green bubble + time
+        top, bot = PILL_Y - 0.04, B_Y + B_H + 0.1
+        new.append(shape(f'Kartu {k+1}', 'roundRect', cx, top, CW, bot - top, 'FFF6EA', '<a:gd name="adj" fmla="val 7000"/>', fx=shadow(0.14, 0.05, '5A2000', 32)))
+        new.append(shape(f'Header {k+1}', 'round2SameRect', cx, top, CW, 0.62, NAVY, '<a:gd name="adj1" fmla="val 18000"/><a:gd name="adj2" fmla="val 0"/>'))
+        new.append(avatar(f'Foto {name}', cx + 0.08, top + 0.09, AV_D, rw=1))
+        new.append(textbox(f'Nama {name}', cx + 0.08 + AV_D + 0.07, top + 0.05, CW - AV_D - 0.2, 0.52,
+                           [para([(rpr(9, WHITE, b=True), f'{name}, {age}')]), para([(rpr(7, 'FFC93C', b=True), seg)], line=90000),
+                            para([(rpr(6.5, 'C9D3EA'), role)])], anchor='ctr'))
+        by = top + 0.62 + 0.14; bh = bot - 0.12 - by
+        new.append(shape(f'Bubble {name}', 'wedgeRoundRectCallout', cx + 0.1, by, CW - 0.2, bh, 'FFFFFF',
+                         callout(-46000, -38000).replace('val -46000', 'val -55000').replace('val -38000', 'val -45000'),
+                         [para(quote_runs(a, hl, b), line=108000),
+                          para([(rpr(6.5, '8A94A8'), '08.1%d  ✓✓' % (k * 2 + 1))], algn='r')], anchor='ctr', ins=(0.09, 0.06, 0.09, 0.05),
+                         fx=shadow(0.03, 0.01, '000000', 15)))
+    elif STYLE == 'D':  # life-stage journey: timeline line + dots, bubbles in a tropical ramp
+        col = TROPIC[k]
+        if k == 0:
+            new.append(hline('Garis tahap hidup', L + CW / 2, PILL_Y + 0.12, (CW + GAPC) * 4, color=NAVY).replace('w="9525"', 'w="19050"').replace('<a:solidFill>', '<a:prstDash val="sysDash"/><a:solidFill>', 0))
+            new.append(textbox('Arah', R - 0.9, PILL_Y - 0.17, 0.9, 0.16, [para([(rpr(6.5, NAVY, b=True), 'TAHAP HIDUP →')], algn='r')]))
+        new.append(shape(f'Titik {k+1}', 'ellipse', cx + CW / 2 - 0.08, PILL_Y + 0.04, 0.16, 0.16, col, line=lnx(NAVY, 1.5)))
+        new.append(textbox(f'Segmen {k+1}', cx, PILL_Y + 0.22, CW, 0.3, [para([(rpr(8, NAVY, b=True), seg)], algn='ctr', line=90000)], anchor='t'))
+        new.append(avatar(f'Foto {name}', cx, AV_Y + 0.05, AV_D, ring=col, rw=2.25))
+        new.append(textbox(f'Nama {name}', cx + AV_D + 0.08, AV_Y + 0.05, CW - AV_D - 0.08, AV_D,
+                           [para([(rpr(9, b=True), f'{name}, {age}')]), para([(rpr(7.5), role)])], anchor='ctr'))
+        tip_x, tip_y = cx + AV_D / 2, AV_Y + 0.05 + AV_D + 0.02
+        new.append(shape(f'Bubble {name}', 'wedgeRoundRectCallout', cx, B_Y + 0.05, CW, B_H, solid('FFFFFF'),
+                         callout(int((tip_x - (cx + CW / 2)) / CW * 1e5), int((tip_y - (B_Y + 0.05 + B_H / 2)) / B_H * 1e5)),
+                         [para(quote_runs(a, hl, b, hlfill=NAVY), line=112000)], anchor='ctr', ins=(0.11, PAD, 0.11, PAD),
+                         line=lnx(col, 3), fx=shadow(0.1, 0.03, '5A2000', 25)))
 
 # ---------- closing question (original copy and emphasis) ----------
 Q_Y = B_Y + B_H + 0.16
@@ -165,7 +223,7 @@ m = re.search(r'Target="../notesSlides/(notesSlide\d+\.xml)"', nrels)
 if m:
     npth = f'{WORK}/ppt/notesSlides/{m.group(1)}'
     nx = open(npth, encoding='utf8').read()
-    body_m = re.search(r'(<p:sp>(?:(?!</p:sp>).)*?<p:ph type="body"[^>]*/>(?:(?!</p:sp>).)*?<p:txBody>)(.*?)(</p:txBody></p:sp>)', nx, re.S)
+    body_m = re.search(r'(<p:sp>(?:(?!</p:sp>).)*?<p:ph[^>]*type="body"[^>]*/>(?:(?!</p:sp>).)*?<p:txBody>)(.*?)(</p:txBody></p:sp>)', nx, re.S)
     if body_m:
         txb = '<a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="id-ID" dirty="0"/><a:t>' + escape(NOTES) + '</a:t></a:r></a:p>'
         nx = nx[:body_m.start(2)] + txb + nx[body_m.end(2):]
