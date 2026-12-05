@@ -15,3 +15,10 @@ Changes
 
 All copy is verbatim from the source slide. Fonts Poppins / Plus Jakarta Sans must be installed on the presenting machine
 (as for the original deck).
+
+Revisi 2 — profil responden
+- Tiap bubble kini memuat baris pengirim (seperti chat grup): **nama, umur** · status/tempat tinggal · pekerjaan.
+  Vincent 28 (single, dengan orang tua, pekerja swasta), Millen 27 (single, dengan orang tua), Afif 29 (menikah belum
+  punya anak, pekerja BUMN), Nisa 24 (single, ngekos, pekerja swasta), Tanvis 26 (newly weds, business owner).
+- Kutipan #1 dan #3 diganti dengan kutipan dari pengguna ("…temen gw ngerasa nyuci piring itu therapeutic";
+  "relaxing, ngeliat alat makan yang bersih dan busa-busanya yang banyak").

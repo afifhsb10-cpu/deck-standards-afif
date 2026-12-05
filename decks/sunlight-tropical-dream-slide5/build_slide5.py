@@ -93,21 +93,23 @@ def avatar(name, x0, y0, d):
 
 new = []
 # ---------- left: chat thread ----------
-QUOTES = [  # (plain, highlighted, plain) exactly as in the source; quote marks dropped (the bubble carries the speech)
-    ('gw ', 'merasa therapeutic', ' saat nyuci piring'),
-    ('Eh tapi jujur aku suka cuci piring, kalo di tempat kerja aku inisiatif nyuciin, ', 'berasa Healing gt', ''),
-    ('beres nyuci piring dan sink nya bersih, kaya lega dah ', 'beres dan bersih semua, hati jadi plong', ''),
-    ('dari semua pekerjaan rumah paling enak cuci piring deh, bener ', 'rasanya lega kalo dah bersih', ''),
-    ('Menurut sy rutinitas yang cukup menyenangkan. Kek kl abis nyuci sy ', 'ada small joy gt', ''),
+QUOTES = [  # (sender, profile, (plain, highlighted, plain)) — quotes and profiles as supplied by the strategist
+    ('Vincent, 28', 'Single, tinggal dengan orang tua · Pekerja swasta', ('eh tapi, temen gw ngerasa nyuci piring itu ', 'therapeutic', '')),
+    ('Millen, 27', 'Single, tinggal dengan orang tua', ('Eh tapi jujur aku suka cuci piring, kalo di tempat kerja aku inisiatif nyuciin, ', 'berasa Healing gt', '')),
+    ('Afif, 29', 'Menikah, belum punya anak · Pekerja BUMN', ('', 'relaxing', ', ngeliat alat makan yang bersih dan busa-busanya yang banyak')),
+    ('Nisa, 24', 'Single, ngekos · Pekerja swasta', ('dari semua pekerjaan rumah paling enak cuci piring deh, bener ', 'rasanya lega kalo dah bersih', '')),
+    ('Tanvis, 26', 'Newly weds · Business owner', ('Menurut sy rutinitas yang cukup menyenangkan. Kek kl abis nyuci sy ', 'ada small joy gt', '')),
 ]
+MUTED = '5A6A8F'
 AV_X, AV_D, B_X, B_W = 0.42, 0.40, 1.04, 3.66
-SZ, LINE_H, PAD_Y = 9, 0.150, 0.07
+SZ, LINE_H, PAD_Y, SENDER_H = 9, 0.150, 0.055, 0.135
 CPL = 52                                             # chars per line at 9 pt Poppins in the bubble's text width
 TOP, BOTTOM = 1.18, 1.18 + 3.17                      # align the thread with the payoff panel
-HS = [round(-(-len(a + hl + b) // CPL) * LINE_H + 2 * PAD_Y + 0.02, 3) for a, hl, b in QUOTES]
+HS = [round(-(-len(a + hl + b) // CPL) * LINE_H + SENDER_H + 2 * PAD_Y + 0.02, 3) for _, _, (a, hl, b) in QUOTES]
 GAP = (BOTTOM - TOP - sum(HS)) / (len(QUOTES) - 1)
+print('bubble gap', round(GAP, 3))
 y = TOP
-for k, (a, hl, b) in enumerate(QUOTES):
+for k, (who, prof, (a, hl, b)) in enumerate(QUOTES):
     h = HS[k]
     tip_x, tip_y = AV_X + AV_D + 0.03, y + 0.15
     adj1 = int((tip_x - (B_X + B_W / 2)) / B_W * 100000)
@@ -116,8 +118,9 @@ for k, (a, hl, b) in enumerate(QUOTES):
     runs = [(rpr(SZ), a)] if a else []
     runs.append((rpr(SZ, WHITE, b=True, hl=GREEN), hl))
     if b: runs.append((rpr(SZ), b))
-    new.append(avatar(f'Foto responden {k + 1}', AV_X, y - 0.02, AV_D))
-    new.append(shape(f'Bubble chat {k + 1}', 'wedgeRoundRectCallout', B_X, y, B_W, h, WHITE, adj, [para(runs, line=112000)], anchor='ctr', ins=(0.12, PAD_Y, 0.12, PAD_Y)))
+    sender = para([(rpr(7.5, b=True), who), (rpr(7, MUTED), '  ·  ' + prof)], spc_after=150)
+    new.append(avatar(f'Foto {who.split(",")[0]}', AV_X, y - 0.02, AV_D))
+    new.append(shape(f'Bubble {who.split(",")[0]}', 'wedgeRoundRectCallout', B_X, y, B_W, h, WHITE, adj, [sender, para(runs, line=112000)], anchor='ctr', ins=(0.12, PAD_Y, 0.12, PAD_Y)))
     y += h + GAP
 
 # ---------- right: payoff panel ----------
