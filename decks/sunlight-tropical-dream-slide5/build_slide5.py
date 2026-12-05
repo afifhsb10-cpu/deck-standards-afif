@@ -94,23 +94,29 @@ def avatar(name, x0, y0, d):
 new = []
 # ---------- left: chat thread ----------
 QUOTES = [  # (sender, profile, (plain, highlighted, plain)) — quotes and profiles as supplied by the strategist
-    ('Vincent, 28', 'Single, tinggal dengan orang tua · Pekerja swasta', ('eh tapi, temen gw ngerasa nyuci piring itu ', 'therapeutic', '')),
     ('Millen, 27', 'Single, tinggal dengan orang tua', ('Eh tapi jujur aku suka cuci piring, kalo di tempat kerja aku inisiatif nyuciin, ', 'berasa Healing gt', '')),
     ('Afif, 29', 'Menikah, belum punya anak · Pekerja BUMN', ('', 'relaxing', ', ngeliat alat makan yang bersih dan busa-busanya yang banyak')),
     ('Nisa, 24', 'Single, ngekos · Pekerja swasta', ('dari semua pekerjaan rumah paling enak cuci piring deh, bener ', 'rasanya lega kalo dah bersih', '')),
     ('Tanvis, 26', 'Newly weds · Business owner', ('Menurut sy rutinitas yang cukup menyenangkan. Kek kl abis nyuci sy ', 'ada small joy gt', '')),
+    ('Vincent, 28', 'Single, tinggal dengan orang tua · Pekerja swasta', ('eh tapi, temen gw ngerasa nyuci piring itu ', 'therapeutic', '')),
 ]
 MUTED = '5A6A8F'
 AV_X, AV_D, B_X, B_W = 0.42, 0.40, 1.04, 3.66
-SZ, LINE_H, PAD_Y, SENDER_H = 9, 0.150, 0.055, 0.135
+SZ, LINE_H, PAD_Y, SENDER_H = 9, 0.150, 0.05, 0.125
+CONTRA_GAP = 0.10                                    # extra room above the last bubble for the 'on the contrary' tag
 CPL = 52                                             # chars per line at 9 pt Poppins in the bubble's text width
 TOP, BOTTOM = 1.18, 1.18 + 3.17                      # align the thread with the payoff panel
 HS = [round(-(-len(a + hl + b) // CPL) * LINE_H + SENDER_H + 2 * PAD_Y + 0.02, 3) for _, _, (a, hl, b) in QUOTES]
-GAP = (BOTTOM - TOP - sum(HS)) / (len(QUOTES) - 1)
+GAP = (BOTTOM - TOP - sum(HS) - CONTRA_GAP) / (len(QUOTES) - 1)
 print('bubble gap', round(GAP, 3))
 y = TOP
 for k, (who, prof, (a, hl, b)) in enumerate(QUOTES):
     h = HS[k]
+    contra = k == len(QUOTES) - 1
+    if contra:
+        y += CONTRA_GAP
+        tag = (shape('Tag on the contrary', 'roundRect', B_X + B_W - 1.30, y - 0.16, 1.16, 0.19, NAVY, '<a:gd name="adj" fmla="val 50000"/>',
+                         [para([(rpr(6.5, WHITE, font='Poppins Black'), 'ON THE CONTRARY')], algn='ctr')], ins=(0.04, 0, 0.04, 0)))  # drawn after the bubble
     tip_x, tip_y = AV_X + AV_D + 0.03, y + 0.15
     adj1 = int((tip_x - (B_X + B_W / 2)) / B_W * 100000)
     adj2 = int((tip_y - (y + h / 2)) / h * 100000)
@@ -121,6 +127,7 @@ for k, (who, prof, (a, hl, b)) in enumerate(QUOTES):
     sender = para([(rpr(7.5, b=True), who), (rpr(7, MUTED), '  ·  ' + prof)], spc_after=150)
     new.append(avatar(f'Foto {who.split(",")[0]}', AV_X, y - 0.02, AV_D))
     new.append(shape(f'Bubble {who.split(",")[0]}', 'wedgeRoundRectCallout', B_X, y, B_W, h, WHITE, adj, [sender, para(runs, line=112000)], anchor='ctr', ins=(0.12, PAD_Y, 0.12, PAD_Y)))
+    if contra: new.append(tag)
     y += h + GAP
 
 # ---------- right: payoff panel ----------
@@ -128,18 +135,18 @@ PX, PY, PW, PH = 5.15, 1.18, 4.45, 3.17
 new.append(shape('Panel payoff', 'roundRect', PX, PY, PW, PH, WHITE, '<a:gd name="adj" fmla="val 7000"/>'))
 new.append(textbox('Pengantar payoff', PX + 0.25, PY + 0.16, PW - 0.5, 0.5,
                    [para([(rpr(10.5), 'Beneath the daily hassle, dishwashing chores actually deliver a double payoff:')], line=110000)]))
-ROWS = [  # (stat, payoff, label, feel-runs)
-    ('35%', 'A QUIET SENSE OF JOY IN THE PROCESS,', 'Enjoyment in Process',
+ROWS = [  # (stat, base, payoff, label, feel-runs) — shares from the n=12 interview recap (5/12 enjoy the process, 7/12 satisfied after)
+    ('42%', '5 of 12', 'A QUIET SENSE OF JOY IN THE PROCESS,', 'Enjoyment in Process',
      [('Feel ', False), ('“happy”', True), (' and ', False), ('“refreshed”', True), (' when washing dishes', False)]),
-    ('55%', 'AND A REWARDING FEELING OF ACCOMPLISHMENT ONCE FINISHED', 'Satisfaction in the Result',
+    ('58%', '7 of 12', 'AND A REWARDING FEELING OF ACCOMPLISHMENT ONCE FINISHED', 'Satisfaction in the Result',
      [('Feel ', False), ('“satisfied”', True), (' and ', False), ('“relieved”', True), (' after seeing a clean kitchen', False)]),
 ]
 ry = PY + 0.76
-for k, (stat, pay, label, feel) in enumerate(ROWS):
+for k, (stat, base, pay, label, feel) in enumerate(ROWS):
     new.append(hline(f'Garis baris {k + 1}', PX + 0.25, ry, PW - 0.5))
     new.append(textbox(f'Angka {stat}', PX + 0.25, ry + 0.12, 1.05, 0.95,
                        [para([(rpr(30, GREEN, b=True), stat)], line=90000),
-                        para([(rpr(8.5), 'Respondents')])]))
+                        para([(rpr(8.5, b=True), base)]), para([(rpr(8.5), 'respondents')], line=90000)]))
     new.append(textbox(f'Payoff {k + 1}', PX + 1.32, ry + 0.13, PW - 1.52, 1.02,
                        [para([(rpr(11, font='Poppins Black'), pay)], spc_after=300, line=100000),
                         para([(rpr(8.5, b=True), label)], spc_after=100),

@@ -22,3 +22,9 @@ Revisi 2 — profil responden
   punya anak, pekerja BUMN), Nisa 24 (single, ngekos, pekerja swasta), Tanvis 26 (newly weds, business owner).
 - Kutipan #1 dan #3 diganti dengan kutipan dari pengguna ("…temen gw ngerasa nyuci piring itu therapeutic";
   "relaxing, ngeliat alat makan yang bersih dan busa-busanya yang banyak").
+
+Revisi 3 — data dan urutan
+- Vincent dipindah ke bubble terakhir dengan tag navy **ON THE CONTRARY**: yang merasa therapeutic adalah temannya,
+  sementara Vincent sendiri merasa cuci piring "bikin pegel" (slide 4).
+- Angka panel disesuaikan dengan recap wawancara n=12: **42% (5 dari 12)** menikmati prosesnya dan
+  **58% (7 dari 12)** merasa puas/lega setelah melihat hasil bersih (sebelumnya 35% dan 55%). Basis ditulis di bawah angka.
